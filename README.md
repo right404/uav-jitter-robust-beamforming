@@ -88,6 +88,7 @@ python -m pip install -e ".[vision]"
 python -m uav_beamforming make-marker --output data/aruco_0.png
 python -m uav_beamforming camera-track --duration 15
 python -m uav_beamforming pointing-prior --csv data/pointing_track.csv
+python -m uav_beamforming run-visual-prior --csv data/pointing_track.csv
 ```
 
 The CSV schema is:
@@ -106,6 +107,19 @@ covariance used for interference suppression.
 field of view is configurable; for metric-grade measurements it should be replaced with calibrated
 camera intrinsics. The saved CSV keeps the raw timestamp, visual bearing and detection confidence,
 so the multimodal input can be inspected independently of the beamformer.
+
+`run-visual-prior` closes the experiment loop. It splits the measured track into time windows and
+uses each visual angle to drive a narrowband array simulation. Every window reuses the same array
+snapshots for four target-selection conditions:
+
+- fixed controller direction;
+- measured visual direction;
+- deliberately shifted visual direction;
+- clairvoyant simulation reference.
+
+The result JSON labels the data lineage explicitly: the pointing trajectory is measured by the
+camera, while the multichannel array snapshots and reference direction are simulated. This is a
+trajectory-driven multimodal experiment, not a claim of synchronized UAV camera-array hardware.
 
 ## Reproduction notes
 
