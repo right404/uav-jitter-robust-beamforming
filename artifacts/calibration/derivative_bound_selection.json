@@ -1,0 +1,104 @@
+{
+  "selection_rule": "smallest derivative bound within tolerance_db of the best paired-Monte-Carlo mean output SINR",
+  "seed": 9017,
+  "trials_per_condition": 8,
+  "conditions": [
+    {
+      "jitter_sigma_deg": 1.0,
+      "snapshots": 100
+    },
+    {
+      "jitter_sigma_deg": 3.0,
+      "snapshots": 100
+    },
+    {
+      "jitter_sigma_deg": 6.0,
+      "snapshots": 100
+    },
+    {
+      "jitter_sigma_deg": 3.0,
+      "snapshots": 20
+    },
+    {
+      "jitter_sigma_deg": 3.0,
+      "snapshots": 500
+    }
+  ],
+  "tolerance_db": 0.25,
+  "best_mean_output_sinr_db": 21.01934928630347,
+  "selected_derivative_bound": 20.0,
+  "selected_mean_output_sinr_db": 20.830476242261014,
+  "distance_from_best_db": 0.18887304404245597,
+  "candidates": [
+    {
+      "derivative_bound": 0.15,
+      "mean_output_sinr_db": 16.109442168705222,
+      "p10_output_sinr_db": 15.370995775261289,
+      "std_output_sinr_db": 0.8385882977862128,
+      "mean_clairvoyant_gap_db": 5.906989645086524
+    },
+    {
+      "derivative_bound": 0.5,
+      "mean_output_sinr_db": 16.187761457151936,
+      "p10_output_sinr_db": 15.455315109927731,
+      "std_output_sinr_db": 0.8138590219816888,
+      "mean_clairvoyant_gap_db": 5.82867035663981
+    },
+    {
+      "derivative_bound": 1.0,
+      "mean_output_sinr_db": 16.30094824367287,
+      "p10_output_sinr_db": 15.577687001762953,
+      "std_output_sinr_db": 0.7786215916254118,
+      "mean_clairvoyant_gap_db": 5.715483570118875
+    },
+    {
+      "derivative_bound": 2.0,
+      "mean_output_sinr_db": 16.531936835952898,
+      "p10_output_sinr_db": 15.829281230091286,
+      "std_output_sinr_db": 0.708629508203641,
+      "mean_clairvoyant_gap_db": 5.484494977838847
+    },
+    {
+      "derivative_bound": 5.0,
+      "mean_output_sinr_db": 17.260927122247654,
+      "p10_output_sinr_db": 16.639663967277272,
+      "std_output_sinr_db": 0.5082184165376624,
+      "mean_clairvoyant_gap_db": 4.755504691544092
+    },
+    {
+      "derivative_bound": 10.0,
+      "mean_output_sinr_db": 18.573480528601966,
+      "p10_output_sinr_db": 17.984765531777075,
+      "std_output_sinr_db": 0.3174327326732057,
+      "mean_clairvoyant_gap_db": 3.442951285189781
+    },
+    {
+      "derivative_bound": 15.0,
+      "mean_output_sinr_db": 19.8816078761974,
+      "p10_output_sinr_db": 19.497476056954408,
+      "std_output_sinr_db": 0.5273337123994037,
+      "mean_clairvoyant_gap_db": 2.1348239375943474
+    },
+    {
+      "derivative_bound": 20.0,
+      "mean_output_sinr_db": 20.830476242261014,
+      "p10_output_sinr_db": 20.310874498867566,
+      "std_output_sinr_db": 0.8274135323203723,
+      "mean_clairvoyant_gap_db": 1.1859555715307337
+    },
+    {
+      "derivative_bound": 30.0,
+      "mean_output_sinr_db": 21.01934928630347,
+      "p10_output_sinr_db": 20.46000878606137,
+      "std_output_sinr_db": 0.9010375859986368,
+      "mean_clairvoyant_gap_db": 0.9970825274882802
+    },
+    {
+      "derivative_bound": 50.0,
+      "mean_output_sinr_db": 21.01934556170159,
+      "p10_output_sinr_db": 20.46000365174871,
+      "std_output_sinr_db": 0.9010410830894131,
+      "mean_clairvoyant_gap_db": 0.9970862520901569
+    }
+  ]
+}
