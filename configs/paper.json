@@ -1,0 +1,42 @@
+{
+  "array": {
+    "sensor_count": 16,
+    "spacing_wavelength": 0.5,
+    "nominal_angle_deg": 10.0
+  },
+  "simulation": {
+    "noise_power": 1.0,
+    "default_snr_db": 10.0,
+    "default_inr_db": 30.0,
+    "default_snapshots": 100,
+    "default_jitter_sigma_deg": 3.0,
+    "default_interference_angles_deg": [-30.0, 60.0],
+    "scenario_3_angle_pool_deg": [-60.0, -30.0, 35.0, 60.0],
+    "seed": 2026
+  },
+  "reconstruction": {
+    "field_of_view_deg": [-90.0, 90.0],
+    "grid_step_deg": 0.5,
+    "local_scan_half_width_deg": 8.0,
+    "minimum_exclusion_half_width_deg": 6.0,
+    "jitter_sigma_multiplier": 3.0,
+    "gate_fraction": 0.3,
+    "capon_loading_fraction": 0.01
+  },
+  "optimization": {
+    "derivative_bound": 20.0,
+    "white_noise_norm_bound": 5.0,
+    "solver": "CLARABEL"
+  },
+  "experiments": {
+    "scenario_1_snr_db": [-10, -5, 0, 5, 10, 15, 20, 25, 30],
+    "scenario_1_trials": 100,
+    "scenario_2_jitter_sigma_deg": [1, 2, 3, 4, 5, 6],
+    "scenario_2_jitter_trials": 50,
+    "scenario_2_snapshots": [10, 20, 50, 100, 200, 500],
+    "scenario_2_snapshot_trials": 30,
+    "scenario_3_interferer_counts": [1, 2, 3, 4],
+    "scenario_3_inr_db": [10, 20, 30, 40],
+    "scenario_3_trials": 50
+  }
+}
