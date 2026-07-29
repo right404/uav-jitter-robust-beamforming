@@ -1,116 +1,152 @@
-# UAV Pointing-Jitter Robust Beamforming
+# 无人机指向抖动下的鲁棒波束形成
 
-This repository is a clean-room Python reproduction of my IEEE Signal Processing Letters paper:
+这个仓库是我把论文《Robust UAV Beamforming Under Pointing Jitter Using Self-Centered
+Covariance Reconstruction》整理成可运行 Python 代码的版本。在完成论文算法复现后，
+我又加了一组摄像头测角实验，用真实视觉轨迹更新波束形成的目标方向。
+
+仓库里的实验分成两部分：
+
+- 论文复现：16 阵元均匀线阵、指向抖动、强干扰、INCM 重构和导数约束 MVDR；
+- 视觉先验实验：普通摄像头采集目标方位角，驱动仿真 16 通道阵列完成逐时间窗评测。
+
+论文信息：
 
 > S. Chen, X. Zhang, S. Li, Z. Wang, and W. Deng, “Robust UAV Beamforming Under
-> Pointing Jitter Using Self-Centered Covariance Reconstruction,”
-> *IEEE Signal Processing Letters*, vol. 33, 2026,
-> doi: [10.1109/LSP.2026.3692443](https://doi.org/10.1109/LSP.2026.3692443).
+> Pointing Jitter Using Self-Centered Covariance Reconstruction,” *IEEE Signal
+> Processing Letters*, vol. 33, 2026.
+> [DOI: 10.1109/LSP.2026.3692443](https://doi.org/10.1109/LSP.2026.3692443)
 
-The problem is simple to state: a compact array carried by a UAV does not always point exactly
-where its controller says it points. Under strong interference and limited snapshots, that angular
-jitter can move the desired signal into the covariance-reconstruction region and make a
-minimum-variance beamformer suppress its own target.
+论文 PDF 没有放进仓库。公式与代码的对应关系见
+[`docs/PAPER_MAPPING.md`](docs/PAPER_MAPPING.md)。
 
-The implementation follows the two parts of the paper:
+## 我实现的内容
 
-1. a short local Capon scan recenters the desired-signal exclusion sector before reconstructing the
-   interference-plus-noise covariance matrix;
-2. a derivative-constrained MVDR design keeps the mainlobe locally stable and uses a
-   white-noise-gain bound to avoid excessive noise amplification.
+- 均匀线阵导向矢量及其一、二阶角度导数；
+- 带指向抖动、强方向干扰和有限快拍的窄带阵列仿真；
+- 正则化 Capon 空间谱与自中心期望信号排除区间；
+- 干扰加噪声协方差矩阵重构；
+- MVDR、样本协方差 MVDR 和导数约束 MVDR；
+- 论文场景的 Monte Carlo 扫描与结果校验；
+- ArUco 摄像头测角及角度先验估计；
+- 固定指向、视觉指向、错误视觉指向和理想参考的同快拍对照；
+- 多次摄像头实验的自动汇总、JSON 记录和绘图。
 
-## Current status
+## 论文复现结果
 
-- ULA steering vector and first/second angular derivatives;
-- narrowband snapshot simulation with pointing jitter and strong interferers;
-- regularized Capon spectrum and self-centered INCM reconstruction;
-- clairvoyant, sample-covariance and derivative-constrained MVDR implementations;
-- paper parameter file and Monte Carlo experiment runner;
-- webcam/IMU angle-track input and a visual-prior beamforming closed loop;
-- repeated-run aggregation with machine-readable evidence;
-- deterministic tests for array calculus, covariance reconstruction and pointing priors.
+完整实验使用 `configs/paper.json` 中记录的参数和试验次数：SNR 扫描每个点 100 次，
+抖动扫描每个点 50 次，快拍数扫描每个点 30 次。
 
-The IEEE PDF is intentionally excluded from the repository. Equations are reimplemented from
-scratch and mapped to code in [`docs/PAPER_MAPPING.md`](docs/PAPER_MAPPING.md).
+| 条件 | SC-CICR-DCMVDR 输出 SINR |
+|---|---:|
+| `SNR=10 dB`、`sigma_delta=3 deg`、`N=100` | **20.82 dB** |
+| 抖动标准差从 `1 deg` 增至 `6 deg` | **21.31 至 19.84 dB** |
+| 仅使用 `10` 个快拍 | **20.86 dB** |
+| `4` 个干扰源，`INR=30 dB` | **20.56 dB** |
+| `2` 个干扰源，`INR=40 dB` | **20.56 dB** |
 
-## Install
+![输出 SINR 随输入 SNR 变化](artifacts/paper_full/snr_sweep.png)
+
+![不同指向抖动下的输出 SINR](artifacts/paper_full/jitter_sweep.png)
+
+全部数值保存在
+[`artifacts/paper_full/results.json`](artifacts/paper_full/results.json)。
+图中只画了仓库内已经实现并测试的三种方法：理想协方差 MVDR、标称方向样本协方差 MVDR
+和 SC-CICR-DCMVDR。我没有为了补齐论文图例而引入未经核对的第三方基线实现。
+
+## 摄像头指向先验实验
+
+我用普通摄像头和 ArUco 标记采集了三条独立的动态方位轨迹。程序按 0.5 秒划分时间窗，
+在每个时间窗内估计视觉指向和角度波动，再用该角度驱动同一个 16 阵元窄带阵列模型。
+
+每个时间窗复用完全相同的阵列快拍，分别计算：
+
+1. 固定在初始控制角的波束形成；
+2. 使用当前视觉指向的波束形成；
+3. 使用人为偏移 20° 的错误视觉指向；
+4. 使用仿真真实协方差和真实角度的参考结果。
+
+三次实验汇总如下：
+
+| 指标 | 结果 |
+|---|---:|
+| 摄像头角度观测数 | **1,080** |
+| 波束形成时间窗数 | **80** |
+| 有效轨迹总时长 | **39.12 s** |
+| 视觉先验输出 SINR | **21.26 ± 0.03 dB** |
+| 相对固定指向的提升范围 | **8.22 至 19.04 dB** |
+| 相对固定指向的平均提升 | **14.06 dB** |
+| 相对错误视觉指向的平均提升 | **34.12 dB** |
+| 与理想仿真参考的平均差值 | **0.73 dB** |
+
+![三次摄像头指向先验实验](artifacts/visual_prior_summary/summary.png)
+
+逐次结果、输入统计和实验配置保存在
+[`artifacts/visual_prior_summary/summary.json`](artifacts/visual_prior_summary/summary.json)。
+原始角度 CSV 没有提交到仓库。
+
+三次实验中，视觉先验的输出都保持在 21.2 dB 左右。固定指向的结果随运动轨迹变化，
+因为目标接近初始控制角时仍可获得较高增益，离开初始方向后则出现明显失配。
+错误指向对照用于确认提升确实来自正确的目标方向，而不是来自额外增加了一个约束。
+
+### 这组实验的边界
+
+摄像头方位轨迹是真实采集的；16 通道窄带阵列快拍、干扰信号和参考协方差来自仿真。
+因此它是一组视觉测角参与阵列算法的半实物实验，不是同步摄像头与物理阵列的飞行测试。
+目前摄像头水平视场角由命令行给定，还没有使用相机内参标定；遮挡和低置信度场景也没有
+包含在这三次实验中。
+
+## 环境安装
+
+建议使用 Python 3.11：
 
 ```powershell
 conda create -n uav_beamforming python=3.11 pip -y
 conda activate uav_beamforming
-python -m pip install -e ".[dev]"
+python -m pip install -e ".[dev,vision]"
 ```
 
-## Run
+## 复现论文实验
 
-A quick smoke experiment uses fewer Monte Carlo trials:
+快速检查会减少 Monte Carlo 次数：
 
 ```powershell
 python -m uav_beamforming reproduce --quick
 ```
 
-The paper-sized run uses the trial counts recorded in `configs/paper.json`:
+运行完整实验并校验保存的结果：
 
 ```powershell
 python -m uav_beamforming reproduce
 python -m uav_beamforming verify-results
 ```
 
-Results are written as JSON and PNG files under `artifacts/paper_reproduction/`.
+## 运行摄像头实验
 
-## Full Monte Carlo result
+先生成带白色静区的 ArUco 标记，然后采集 15 秒角度轨迹：
 
-The full run uses the trial counts in the letter: 100 trials for the SNR sweep, 50 for the jitter
-sweep, and 30 for the snapshot sweep.
+```powershell
+python -m uav_beamforming make-marker --output data/aruco_0.png
+python -m uav_beamforming camera-track --duration 15
+```
 
-| Condition | SC-CICR-DCMVDR output SINR |
-|---|---:|
-| `SNR=10 dB`, `sigma_delta=3 deg`, `N=100` | **20.82 dB** |
-| jitter sweep from `1 deg` to `6 deg` | **21.31 to 19.84 dB** |
-| only `10` snapshots | **20.86 dB** |
-| `4` interferers at `30 dB` INR | **20.56 dB** |
-| two interferers at `40 dB` INR | **20.56 dB** |
+摄像头输出 CSV 格式为：
 
-![Output SINR versus input SNR](artifacts/paper_full/snr_sweep.png)
+```text
+timestamp_s,angle_deg,confidence
+0.00,9.8,0.95
+0.04,10.2,0.94
+```
 
-![Robustness to pointing jitter](artifacts/paper_full/jitter_sweep.png)
+将角度轨迹接入阵列仿真：
 
-The complete machine-readable output is
-[`artifacts/paper_full/results.json`](artifacts/paper_full/results.json). The plots show three
-methods that are implemented and tested in this repository: the ground-truth-covariance
-clairvoyant reference, nominal sample-covariance MVDR, and SC-CICR-DCMVDR. I have not copied
-external baseline implementations solely to recreate the legend of the published figures.
+```powershell
+python -m uav_beamforming run-visual-prior `
+  --csv data/pointing_track.csv `
+  --window-duration 0.5 `
+  --output-dir artifacts/visual_prior
+```
 
-## Webcam-driven visual-prior result
-
-I recorded three independent webcam ArUco bearing tracks and used each 0.5-second visual window to
-drive the same 16-element narrowband array model. Each window compares four conditions on identical
-array snapshots: a fixed controller direction, the measured visual direction, a deliberately
-20-degree-shifted visual direction, and a clairvoyant simulation reference.
-
-| Metric | Three-run result |
-|---|---:|
-| webcam bearing observations | **1,080** |
-| beamforming windows | **80** |
-| total measured track duration | **39.12 s** |
-| visual-prior output SINR | **21.26 +/- 0.03 dB** |
-| visual-prior gain over fixed direction | **8.22 to 19.04 dB** |
-| mean gain over fixed direction | **14.06 dB** |
-| mean gain over the shifted visual prior | **34.12 dB** |
-| gap to the clairvoyant simulation reference | **0.73 dB** |
-
-![Repeated webcam visual-prior evaluation](artifacts/visual_prior_summary/summary.png)
-
-The aggregate result, including per-run values and data lineage, is saved in
-[`artifacts/visual_prior_summary/summary.json`](artifacts/visual_prior_summary/summary.json).
-Raw angle tracks are not committed.
-
-This is a hardware-in-the-loop pointing experiment: the bearing tracks are measured with a webcam,
-while the 16-channel narrowband snapshots and reference covariance are simulated. It demonstrates
-that the external direction prior is connected to target selection, INCM reconstruction and the
-final beamformer. It is not presented as a synchronized camera-array flight test.
-
-After recording repeated local runs, regenerate the public summary with:
+汇总多次实验：
 
 ```powershell
 python -m uav_beamforming summarize-visual-prior `
@@ -119,75 +155,44 @@ python -m uav_beamforming summarize-visual-prior `
             artifacts/visual_prior_trial3/results.json
 ```
 
-To convert a visual or inertial pointing-angle track into the nominal direction and jitter interval
-used by the beamformer:
+`run-visual-prior` 输出完整的数据来源说明。视觉角度来自外部 CSV；每个时间窗的四种方法
+使用同一批仿真阵列快拍，避免随机数据差异影响对照结果。
 
-```powershell
-python -m pip install -e ".[vision]"
-python -m uav_beamforming make-marker --output data/aruco_0.png
-python -m uav_beamforming camera-track --duration 15
-python -m uav_beamforming pointing-prior --csv data/pointing_track.csv
-python -m uav_beamforming run-visual-prior --csv data/pointing_track.csv
-```
+## 论文中未明确给出的参数
 
-The CSV schema is:
+论文给出了 `epsilon_b = 0.15` 和 `eta = 5`，但没有单独列出式（22）中导数约束
+`delta` 的数值。我把它保留为 `configs/paper.json` 中的显式配置项，没有将其硬编码成
+论文参数。
 
-```text
-timestamp_s,angle_deg,confidence
-0.00,9.8,0.95
-0.04,10.2,0.94
-```
+本项目采用配对 Monte Carlo 实验选择 `delta = 20`：在抖动标准差 `1/3/6 deg`、
+快拍数 `20/100/500` 的组合上扫描候选值，选择与最优均值相差不超过 `0.25 dB`
+的最小候选值。该值距离性能平台约 `0.19 dB`，同时导数约束仍处于有效状态。
+这是我在复现项目中采用的校准值，不代表论文绘图时未公开的原始设置。
 
-This interface is the bridge for the multimodal extension: camera/IMU measurements describe where
-the platform is pointing and how uncertain that estimate is; array snapshots provide the spatial
-covariance used for interference suppression.
-
-`camera-track` uses a printed ArUco marker as a reproducible visual target. Display or print the
-complete generated image, including its white quiet zone, and keep the marker fully inside the
-camera frame. The horizontal camera
-field of view is configurable; for metric-grade measurements it should be replaced with calibrated
-camera intrinsics. The saved CSV keeps the raw timestamp, visual bearing and detection confidence,
-so the multimodal input can be inspected independently of the beamformer.
-
-`run-visual-prior` closes the experiment loop. It splits the measured track into time windows and
-uses each visual angle to drive a narrowband array simulation. Every window reuses the same array
-snapshots for four target-selection conditions:
-
-- fixed controller direction;
-- measured visual direction;
-- deliberately shifted visual direction;
-- clairvoyant simulation reference.
-
-The result JSON labels the data lineage explicitly: the pointing trajectory is measured by the
-camera, while the multichannel array snapshots and reference direction are simulated. This is a
-trajectory-driven multimodal experiment, not a claim of synchronized UAV camera-array hardware.
-
-## Reproduction notes
-
-The paper explicitly reports `epsilon_b = 0.15` and `eta = 5`, but does not separately state the
-numerical value used for the derivative bound `delta` in problem (22). The implementation exposes
-`derivative_bound` in `configs/paper.json` instead of hiding that ambiguity in code.
-
-For this clean-room implementation I selected `delta = 20` with a paired Monte Carlo calibration:
-candidate values were evaluated at jitter levels `1/3/6 deg` and snapshot counts `20/100/500`.
-The rule chooses the smallest bound within `0.25 dB` of the best mean output SINR. `delta = 20`
-was `0.19 dB` from the performance plateau while the derivative constraint remained active. This
-is a project calibration value, not a claim about the unpublished setting used to draw the paper.
-
-The selection can be regenerated with:
+重新运行校准：
 
 ```powershell
 python -m uav_beamforming tune-delta
 ```
 
-The saved evidence is
-[`artifacts/calibration/derivative_bound_selection.json`](artifacts/calibration/derivative_bound_selection.json).
+校准结果保存在
+[`artifacts/calibration/derivative_bound_selection.json`](artifacts/calibration/derivative_bound_selection.json)。
 
-Scenario 3 varies the number of interferers but does not list every added interferer angle in the
-letter. Those angles are therefore explicit configuration values here and are not presented as
-publisher-specified parameters.
+论文在干扰源数量由 1 增至 4 的场景中没有列出所有新增干扰角度，因此
+`scenario_3_angle_pool_deg` 是本项目明确记录的实验约定。
 
-## Tests
+## 目录
+
+```text
+configs/                  论文实验参数
+src/uav_beamforming/      阵列模型、协方差重构、波束形成与命令行入口
+tests/                    数值计算和数据接口测试
+docs/PAPER_MAPPING.md     论文公式与代码位置对应表
+artifacts/paper_full/     完整 Monte Carlo 结果
+artifacts/visual_prior_summary/  三次摄像头实验汇总
+```
+
+## 测试
 
 ```powershell
 ruff check .
