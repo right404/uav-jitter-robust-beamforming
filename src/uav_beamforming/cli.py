@@ -16,6 +16,8 @@ from uav_beamforming.multimodal import (
     run_visual_prior_experiment,
     save_visual_prior_plot,
     save_visual_prior_results,
+    save_visual_prior_summary_plot,
+    summarize_visual_prior_runs,
 )
 from uav_beamforming.plotting import save_scenario_plots
 from uav_beamforming.pointing import read_pointing_csv
@@ -107,6 +109,20 @@ def build_parser() -> argparse.ArgumentParser:
         "--output-dir",
         default="artifacts/visual_prior",
     )
+
+    visual_summary = subparsers.add_parser(
+        "summarize-visual-prior",
+        help="aggregate repeated visual-prior result files",
+    )
+    visual_summary.add_argument("--results", nargs="+", required=True)
+    visual_summary.add_argument(
+        "--pointing-source",
+        default="webcam ArUco bearing tracks",
+    )
+    visual_summary.add_argument(
+        "--output-dir",
+        default="artifacts/visual_prior_summary",
+    )
     return parser
 
 
@@ -184,6 +200,25 @@ def main(argv: list[str] | None = None) -> int:
             output_dir / "visual_prior_comparison.png",
         )
         print(json.dumps(results["mean_output_sinr_db"], indent=2))
+        print(f"saved {result_path}")
+        print(f"saved {plot_path}")
+        return 0
+
+    if args.command == "summarize-visual-prior":
+        summary = summarize_visual_prior_runs(
+            args.results,
+            pointing_source=args.pointing_source,
+        )
+        output_dir = Path(args.output_dir)
+        result_path = save_visual_prior_results(
+            summary,
+            output_dir / "summary.json",
+        )
+        plot_path = save_visual_prior_summary_plot(
+            summary,
+            output_dir / "summary.png",
+        )
+        print(json.dumps(summary["comparisons"], indent=2))
         print(f"saved {result_path}")
         print(f"saved {plot_path}")
         return 0

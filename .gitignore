@@ -16,6 +16,10 @@ artifacts/calibration/*
 artifacts/paper_full/*
 !artifacts/paper_full/results.json
 !artifacts/paper_full/*.png
+!artifacts/visual_prior_summary/
+artifacts/visual_prior_summary/*
+!artifacts/visual_prior_summary/summary.json
+!artifacts/visual_prior_summary/summary.png
 data/*
 !data/.gitkeep
 

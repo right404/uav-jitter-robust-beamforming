@@ -26,7 +26,8 @@ The implementation follows the two parts of the paper:
 - regularized Capon spectrum and self-centered INCM reconstruction;
 - clairvoyant, sample-covariance and derivative-constrained MVDR implementations;
 - paper parameter file and Monte Carlo experiment runner;
-- camera/IMU angle-track interface for the later multimodal extension;
+- webcam/IMU angle-track input and a visual-prior beamforming closed loop;
+- repeated-run aggregation with machine-readable evidence;
 - deterministic tests for array calculus, covariance reconstruction and pointing priors.
 
 The IEEE PDF is intentionally excluded from the repository. Equations are reimplemented from
@@ -79,6 +80,44 @@ The complete machine-readable output is
 methods that are implemented and tested in this repository: the ground-truth-covariance
 clairvoyant reference, nominal sample-covariance MVDR, and SC-CICR-DCMVDR. I have not copied
 external baseline implementations solely to recreate the legend of the published figures.
+
+## Webcam-driven visual-prior result
+
+I recorded three independent webcam ArUco bearing tracks and used each 0.5-second visual window to
+drive the same 16-element narrowband array model. Each window compares four conditions on identical
+array snapshots: a fixed controller direction, the measured visual direction, a deliberately
+20-degree-shifted visual direction, and a clairvoyant simulation reference.
+
+| Metric | Three-run result |
+|---|---:|
+| webcam bearing observations | **1,080** |
+| beamforming windows | **80** |
+| total measured track duration | **39.12 s** |
+| visual-prior output SINR | **21.26 +/- 0.03 dB** |
+| visual-prior gain over fixed direction | **8.22 to 19.04 dB** |
+| mean gain over fixed direction | **14.06 dB** |
+| mean gain over the shifted visual prior | **34.12 dB** |
+| gap to the clairvoyant simulation reference | **0.73 dB** |
+
+![Repeated webcam visual-prior evaluation](artifacts/visual_prior_summary/summary.png)
+
+The aggregate result, including per-run values and data lineage, is saved in
+[`artifacts/visual_prior_summary/summary.json`](artifacts/visual_prior_summary/summary.json).
+Raw angle tracks are not committed.
+
+This is a hardware-in-the-loop pointing experiment: the bearing tracks are measured with a webcam,
+while the 16-channel narrowband snapshots and reference covariance are simulated. It demonstrates
+that the external direction prior is connected to target selection, INCM reconstruction and the
+final beamformer. It is not presented as a synchronized camera-array flight test.
+
+After recording repeated local runs, regenerate the public summary with:
+
+```powershell
+python -m uav_beamforming summarize-visual-prior `
+  --results artifacts/visual_prior/results.json `
+            artifacts/visual_prior_trial2/results.json `
+            artifacts/visual_prior_trial3/results.json
+```
 
 To convert a visual or inertial pointing-angle track into the nominal direction and jitter interval
 used by the beamformer:
