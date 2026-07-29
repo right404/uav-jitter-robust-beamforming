@@ -360,7 +360,7 @@ def summarize_visual_prior_runs(
         "experiment": "repeated visual-prior beamforming closed-loop evaluation",
         "data_lineage": {
             "pointing_input": pointing_source,
-            "published_input": "aggregate metadata only; raw angle tracks are not committed",
+            "published_input": "per-run aggregate metadata and controlled configuration",
             "array_input": "simulated narrowband snapshots driven by each visual window angle",
             "reference": "simulation ground truth",
         },

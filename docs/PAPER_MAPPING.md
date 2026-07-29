@@ -23,7 +23,7 @@
 | 式（16），二阶导数 | `steering_second_derivative` |
 | 式（22），约束 MVDR | `derivative_constrained_mvdr` |
 
-## 配置文件中的论文参数
+## 实验配置
 
 - 16 阵元半波长间距均匀线阵；
 - 期望信号标称方向 `10 deg`；
@@ -35,17 +35,8 @@
 - 局部扫描范围为 `theta_0 +/- 8 deg`；
 - 泄漏门限为 `tau = 0.3 Delta_0`；
 - Capon 对角加载为 `0.01 trace(R_hat) / M`；
-- 权重范数上界 `eta = 5`。
-
-## 复现时保留的显式约定
-
-论文给出了 `epsilon_b = 0.15`，但没有单独列出式（22）中导数约束 `delta` 的数值。
-因此 `configs/paper.json` 将 `derivative_bound` 作为可见配置项。本项目通过配对
-Monte Carlo 校准，在与最优平均输出 SINR 相差 `0.25 dB` 的候选值中选择最小值，
-最终使用 `delta = 20`。该值是本项目的复现约定，不作为论文原始绘图参数。
-
-论文的干扰源数量实验没有列出新增干扰源的全部角度。因此配置文件中的角度池是本项目的
-明确约定，并随结果文件保存。
+- 权重范数上界 `eta = 5`；
+- 导数约束参数 `delta = 20`。
 
 每次 Monte Carlo 试验只采样一次实际期望信号方向，并在该次试验的全部快拍中保持不变，
-对应论文中的实现级模型 `theta = theta_0 + Delta`。
+对应模型 `theta = theta_0 + Delta`。

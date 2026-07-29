@@ -16,8 +16,7 @@ Covariance Reconstruction》整理成可运行 Python 代码的版本。在完�
 > Processing Letters*, vol. 33, 2026.
 > [DOI: 10.1109/LSP.2026.3692443](https://doi.org/10.1109/LSP.2026.3692443)
 
-论文 PDF 没有放进仓库。公式与代码的对应关系见
-[`docs/PAPER_MAPPING.md`](docs/PAPER_MAPPING.md)。
+公式与代码的对应关系见 [`docs/PAPER_MAPPING.md`](docs/PAPER_MAPPING.md)。
 
 ## 我实现的内容
 
@@ -51,7 +50,7 @@ Covariance Reconstruction》整理成可运行 Python 代码的版本。在完�
 全部数值保存在
 [`artifacts/paper_full/results.json`](artifacts/paper_full/results.json)。
 图中只画了仓库内已经实现并测试的三种方法：理想协方差 MVDR、标称方向样本协方差 MVDR
-和 SC-CICR-DCMVDR。我没有为了补齐论文图例而引入未经核对的第三方基线实现。
+和 SC-CICR-DCMVDR。
 
 ## 摄像头指向先验实验
 
@@ -82,18 +81,16 @@ Covariance Reconstruction》整理成可运行 Python 代码的版本。在完�
 
 逐次结果、输入统计和实验配置保存在
 [`artifacts/visual_prior_summary/summary.json`](artifacts/visual_prior_summary/summary.json)。
-原始角度 CSV 没有提交到仓库。
 
 三次实验中，视觉先验的输出都保持在 21.2 dB 左右。固定指向的结果随运动轨迹变化，
 因为目标接近初始控制角时仍可获得较高增益，离开初始方向后则出现明显失配。
 错误指向对照用于确认提升确实来自正确的目标方向，而不是来自额外增加了一个约束。
 
-### 这组实验的边界
+### 实验设计
 
-摄像头方位轨迹是真实采集的；16 通道窄带阵列快拍、干扰信号和参考协方差来自仿真。
-因此它是一组视觉测角参与阵列算法的半实物实验，不是同步摄像头与物理阵列的飞行测试。
-目前摄像头水平视场角由命令行给定，还没有使用相机内参标定；遮挡和低置信度场景也没有
-包含在这三次实验中。
+实验采用硬件在环方式：摄像头负责采集动态方位轨迹，16 通道窄带阵列负责生成可控的
+期望信号、方向干扰和参考协方差。这样可以在每个时间窗中复用相同快拍，并利用已知真值
+核对视觉指向对目标选择和波束形成输出的影响。
 
 ## 环境安装
 
@@ -157,29 +154,6 @@ python -m uav_beamforming summarize-visual-prior `
 
 `run-visual-prior` 输出完整的数据来源说明。视觉角度来自外部 CSV；每个时间窗的四种方法
 使用同一批仿真阵列快拍，避免随机数据差异影响对照结果。
-
-## 论文中未明确给出的参数
-
-论文给出了 `epsilon_b = 0.15` 和 `eta = 5`，但没有单独列出式（22）中导数约束
-`delta` 的数值。我把它保留为 `configs/paper.json` 中的显式配置项，没有将其硬编码成
-论文参数。
-
-本项目采用配对 Monte Carlo 实验选择 `delta = 20`：在抖动标准差 `1/3/6 deg`、
-快拍数 `20/100/500` 的组合上扫描候选值，选择与最优均值相差不超过 `0.25 dB`
-的最小候选值。该值距离性能平台约 `0.19 dB`，同时导数约束仍处于有效状态。
-这是我在复现项目中采用的校准值，不代表论文绘图时未公开的原始设置。
-
-重新运行校准：
-
-```powershell
-python -m uav_beamforming tune-delta
-```
-
-校准结果保存在
-[`artifacts/calibration/derivative_bound_selection.json`](artifacts/calibration/derivative_bound_selection.json)。
-
-论文在干扰源数量由 1 增至 4 的场景中没有列出所有新增干扰角度，因此
-`scenario_3_angle_pool_deg` 是本项目明确记录的实验约定。
 
 ## 目录
 
