@@ -42,7 +42,14 @@ def generate_aruco_marker(
         raise RuntimeError("OpenCV contrib is required; install the vision extra") from exc
 
     dictionary = cv2.aruco.getPredefinedDictionary(cv2.aruco.DICT_4X4_50)
-    image = cv2.aruco.generateImageMarker(dictionary, marker_id, size_px)
+    quiet_zone_px = max(size_px // 8, 16)
+    marker_size_px = size_px - 2 * quiet_zone_px
+    marker = cv2.aruco.generateImageMarker(dictionary, marker_id, marker_size_px)
+    image = np.full((size_px, size_px), 255, dtype=np.uint8)
+    image[
+        quiet_zone_px : quiet_zone_px + marker_size_px,
+        quiet_zone_px : quiet_zone_px + marker_size_px,
+    ] = marker
     output = Path(output_path)
     output.parent.mkdir(parents=True, exist_ok=True)
     if not cv2.imwrite(str(output), image):

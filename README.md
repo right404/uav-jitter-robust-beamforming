@@ -103,7 +103,9 @@ This interface is the bridge for the multimodal extension: camera/IMU measuremen
 the platform is pointing and how uncertain that estimate is; array snapshots provide the spatial
 covariance used for interference suppression.
 
-`camera-track` uses a printed ArUco marker as a reproducible visual target. The horizontal camera
+`camera-track` uses a printed ArUco marker as a reproducible visual target. Display or print the
+complete generated image, including its white quiet zone, and keep the marker fully inside the
+camera frame. The horizontal camera
 field of view is configurable; for metric-grade measurements it should be replaced with calibrated
 camera intrinsics. The saved CSV keeps the raw timestamp, visual bearing and detection confidence,
 so the multimodal input can be inspected independently of the beamformer.
