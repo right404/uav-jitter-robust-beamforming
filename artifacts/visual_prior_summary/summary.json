@@ -1,0 +1,163 @@
+{
+  "experiment": "repeated visual-prior beamforming closed-loop evaluation",
+  "data_lineage": {
+    "pointing_input": "webcam ArUco bearing tracks",
+    "published_input": "aggregate metadata only; raw angle tracks are not committed",
+    "array_input": "simulated narrowband snapshots driven by each visual window angle",
+    "reference": "simulation ground truth"
+  },
+  "run_count": 3,
+  "total_visual_observations": 1080,
+  "total_windows": 80,
+  "total_track_duration_s": 39.11876139999367,
+  "controlled_config": {
+    "sensor_count": 16,
+    "spacing_wavelength": 0.5,
+    "window_duration_s": 0.5,
+    "snapshots_per_window": 100,
+    "wrong_prior_offset_deg": 20.0,
+    "interference_angles_deg": [
+      -30.0,
+      60.0
+    ],
+    "snr_db": 10.0,
+    "inr_db": 30.0
+  },
+  "methods": {
+    "clairvoyant_mvdr": {
+      "values_db": [
+        21.997112873384587,
+        21.99019592332658,
+        22.000182632162325
+      ],
+      "mean_db": 21.995830476291165,
+      "trial_std_db": 0.005115368517652831,
+      "min_db": 21.99019592332658,
+      "max_db": 22.000182632162325
+    },
+    "fixed_nominal_dcmvdr": {
+      "values_db": [
+        2.220576062139299,
+        6.386615705942228,
+        13.011214671654574
+      ],
+      "mean_db": 7.206135479912034,
+      "trial_std_db": 5.44179932515304,
+      "min_db": 2.220576062139299,
+      "max_db": 13.011214671654574
+    },
+    "visual_prior_dcmvdr": {
+      "values_db": [
+        21.26373399817661,
+        21.29085652507912,
+        21.231433418129036
+      ],
+      "mean_db": 21.262007980461586,
+      "trial_std_db": 0.02974913045392641,
+      "min_db": 21.231433418129036,
+      "max_db": 21.29085652507912
+    },
+    "wrong_visual_prior_dcmvdr": {
+      "values_db": [
+        -13.798404579483874,
+        -12.670596406563698,
+        -12.097932746761
+      ],
+      "mean_db": -12.855644577602858,
+      "trial_std_db": 0.8652070461309685,
+      "min_db": -13.798404579483874,
+      "max_db": -12.097932746761
+    }
+  },
+  "comparisons": {
+    "visual_minus_fixed": {
+      "values_db": [
+        19.04315793603731,
+        14.904240819136893,
+        8.220218746474462
+      ],
+      "mean_db": 14.055872500549555,
+      "trial_std_db": 5.461117081534772,
+      "min_db": 8.220218746474462,
+      "max_db": 19.04315793603731
+    },
+    "visual_minus_wrong": {
+      "values_db": [
+        35.062138577660484,
+        33.96145293164282,
+        33.32936616489003
+      ],
+      "mean_db": 34.11765255806444,
+      "trial_std_db": 0.876883003076964,
+      "min_db": 33.32936616489003,
+      "max_db": 35.062138577660484
+    },
+    "reference_minus_visual": {
+      "values_db": [
+        0.7333788752079791,
+        0.69933939824746,
+        0.7687492140332886
+      ],
+      "mean_db": 0.7338224958295759,
+      "trial_std_db": 0.034707034320114294,
+      "min_db": 0.69933939824746,
+      "max_db": 0.7687492140332886
+    }
+  },
+  "runs": [
+    {
+      "trial": 1,
+      "source_result": "artifacts/visual_prior/results.json",
+      "input_summary": {
+        "observation_count": 375,
+        "duration_s": 13.279674799996428,
+        "angle_min_deg": -18.902981658073124,
+        "angle_max_deg": 17.760178642845677,
+        "mean_confidence": 1.0
+      },
+      "window_count": 27,
+      "mean_output_sinr_db": {
+        "clairvoyant_mvdr": 21.997112873384587,
+        "fixed_nominal_dcmvdr": 2.220576062139299,
+        "visual_prior_dcmvdr": 21.26373399817661,
+        "wrong_visual_prior_dcmvdr": -13.798404579483874
+      }
+    },
+    {
+      "trial": 2,
+      "source_result": "artifacts/visual_prior_trial2/results.json",
+      "input_summary": {
+        "observation_count": 332,
+        "duration_s": 12.11141079999652,
+        "angle_min_deg": -18.06483878962575,
+        "angle_max_deg": 18.50821375111208,
+        "mean_confidence": 1.0
+      },
+      "window_count": 25,
+      "mean_output_sinr_db": {
+        "clairvoyant_mvdr": 21.99019592332658,
+        "fixed_nominal_dcmvdr": 6.386615705942228,
+        "visual_prior_dcmvdr": 21.29085652507912,
+        "wrong_visual_prior_dcmvdr": -12.670596406563698
+      }
+    },
+    {
+      "trial": 3,
+      "source_result": "artifacts/visual_prior_trial3/results.json",
+      "input_summary": {
+        "observation_count": 373,
+        "duration_s": 13.727675800000725,
+        "angle_min_deg": -19.041870087367393,
+        "angle_max_deg": 17.71321512857148,
+        "mean_confidence": 1.0
+      },
+      "window_count": 28,
+      "mean_output_sinr_db": {
+        "clairvoyant_mvdr": 22.000182632162325,
+        "fixed_nominal_dcmvdr": 13.011214671654574,
+        "visual_prior_dcmvdr": 21.231433418129036,
+        "wrong_visual_prior_dcmvdr": -12.097932746761
+      }
+    }
+  ]
+}

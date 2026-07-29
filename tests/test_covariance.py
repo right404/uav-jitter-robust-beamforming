@@ -48,3 +48,14 @@ def test_reconstruction_retains_strong_interference_energy() -> None:
     )
     strongest_eigenvalue = float(np.max(np.linalg.eigvalsh(result.incm)))
     assert strongest_eigenvalue > 1000.0
+
+
+def test_snapshot_generator_accepts_measured_realized_angle() -> None:
+    batch = generate_snapshots(
+        rng=np.random.default_rng(17),
+        nominal_angle_deg=0.0,
+        jitter_sigma_deg=20.0,
+        realized_soi_angle_deg=12.5,
+        snapshots=20,
+    )
+    assert batch.realized_soi_angle_deg == 12.5

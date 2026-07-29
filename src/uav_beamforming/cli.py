@@ -12,6 +12,13 @@ from uav_beamforming.experiment import (
     save_results,
     tune_derivative_bound,
 )
+from uav_beamforming.multimodal import (
+    run_visual_prior_experiment,
+    save_visual_prior_plot,
+    save_visual_prior_results,
+    save_visual_prior_summary_plot,
+    summarize_visual_prior_runs,
+)
 from uav_beamforming.plotting import save_scenario_plots
 from uav_beamforming.pointing import read_pointing_csv
 from uav_beamforming.validation import verify_saved_results
@@ -87,6 +94,35 @@ def build_parser() -> argparse.ArgumentParser:
         "--calibration",
         default="artifacts/calibration/derivative_bound_selection.json",
     )
+
+    visual_prior = subparsers.add_parser(
+        "run-visual-prior",
+        help="drive simulated array snapshots with a measured visual pointing track",
+    )
+    visual_prior.add_argument("--csv", default="data/pointing_track.csv")
+    visual_prior.add_argument("--config", default="configs/paper.json")
+    visual_prior.add_argument("--window-duration", type=float, default=0.5)
+    visual_prior.add_argument("--snapshots", type=int)
+    visual_prior.add_argument("--wrong-prior-offset", type=float, default=20.0)
+    visual_prior.add_argument("--controller-angle", type=float)
+    visual_prior.add_argument(
+        "--output-dir",
+        default="artifacts/visual_prior",
+    )
+
+    visual_summary = subparsers.add_parser(
+        "summarize-visual-prior",
+        help="aggregate repeated visual-prior result files",
+    )
+    visual_summary.add_argument("--results", nargs="+", required=True)
+    visual_summary.add_argument(
+        "--pointing-source",
+        default="webcam ArUco bearing tracks",
+    )
+    visual_summary.add_argument(
+        "--output-dir",
+        default="artifacts/visual_prior_summary",
+    )
     return parser
 
 
@@ -142,6 +178,49 @@ def main(argv: list[str] | None = None) -> int:
             calibration_path=args.calibration,
         )
         print(json.dumps(summary, ensure_ascii=False, indent=2))
+        return 0
+
+    if args.command == "run-visual-prior":
+        config = load_config(args.config)
+        results = run_visual_prior_experiment(
+            config,
+            pointing_csv=args.csv,
+            window_duration_s=args.window_duration,
+            snapshots=args.snapshots,
+            wrong_prior_offset_deg=args.wrong_prior_offset,
+            controller_angle_deg=args.controller_angle,
+        )
+        output_dir = Path(args.output_dir)
+        result_path = save_visual_prior_results(
+            results,
+            output_dir / "results.json",
+        )
+        plot_path = save_visual_prior_plot(
+            results,
+            output_dir / "visual_prior_comparison.png",
+        )
+        print(json.dumps(results["mean_output_sinr_db"], indent=2))
+        print(f"saved {result_path}")
+        print(f"saved {plot_path}")
+        return 0
+
+    if args.command == "summarize-visual-prior":
+        summary = summarize_visual_prior_runs(
+            args.results,
+            pointing_source=args.pointing_source,
+        )
+        output_dir = Path(args.output_dir)
+        result_path = save_visual_prior_results(
+            summary,
+            output_dir / "summary.json",
+        )
+        plot_path = save_visual_prior_summary_plot(
+            summary,
+            output_dir / "summary.png",
+        )
+        print(json.dumps(summary["comparisons"], indent=2))
+        print(f"saved {result_path}")
+        print(f"saved {plot_path}")
         return 0
 
     prior = read_pointing_csv(args.csv)

@@ -38,13 +38,14 @@ def generate_snapshots(
     spacing_wavelength: float = 0.5,
     nominal_angle_deg: float = 10.0,
     jitter_sigma_deg: float = 3.0,
+    realized_soi_angle_deg: float | None = None,
     interference_angles_deg: tuple[float, ...] = (-30.0, 60.0),
     snr_db: float = 10.0,
     inr_db: float | tuple[float, ...] = 30.0,
     snapshots: int = 100,
     noise_power: float = 1.0,
 ) -> SnapshotBatch:
-    """Generate one realization, holding the jittered SOI direction over N snapshots."""
+    """Generate one realization, holding the realized SOI direction over N snapshots."""
     if snapshots < 1:
         raise ValueError("snapshots must be positive")
     if noise_power <= 0:
@@ -60,7 +61,12 @@ def generate_snapshots(
     if len(inr_values) != len(angles):
         raise ValueError("inr_db must have one value per interference angle")
 
-    realized_angle = float(nominal_angle_deg + rng.normal(0.0, jitter_sigma_deg))
+    if realized_soi_angle_deg is None:
+        realized_angle = float(nominal_angle_deg + rng.normal(0.0, jitter_sigma_deg))
+    else:
+        realized_angle = float(realized_soi_angle_deg)
+    if not -90.0 <= realized_angle <= 90.0:
+        raise ValueError("realized_soi_angle_deg must lie in [-90, 90]")
     soi_power = float(noise_power * 10.0 ** (snr_db / 10.0))
     interference_powers = tuple(float(noise_power * 10.0 ** (value / 10.0)) for value in inr_values)
 
